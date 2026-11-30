@@ -11,6 +11,7 @@ export interface SchemaExtended<Type = any> {
     optional: () => SchemaExtended<Type | undefined>;
     default: (defaultValue: Type) => SchemaExtended<Type>;
     validate: ValidateFunction;
+    hasDefaultValue: () => boolean;
 };
 
 type SchemaSourceValue<Source extends SchemaSource> =
@@ -101,7 +102,7 @@ export class Schema<Type = any> {
     optional?: () => SchemaExtended<Type | undefined>;
     default?: (defaultValue: Type) => SchemaExtended<Type>;
     validate?: ValidateFunction;
-
+    hasDefaultValue?: () => boolean;
 
     public static KEYWORD = {
         delete: DELETE_SYMBOL
@@ -113,6 +114,7 @@ export class Schema<Type = any> {
             require: true,
             source: thisSchema,
             [DEFAULT_VALUE_KEY]: DEFAULT_VALUE_PLACEHOLDER,
+            hasDefaultValue: () => false,
             optional: function () {
                 // Optional and default variables are for schemas used within other schemas, remove the validate method
                 // this.validate = undefined as unknown as ValidateFunction;
@@ -125,6 +127,7 @@ export class Schema<Type = any> {
                 // this.validate = undefined as unknown as ValidateFunction;
                 const schemaPropertyClone = { ...this };
                 schemaPropertyClone[DEFAULT_VALUE_KEY] = defaultValue;
+                schemaPropertyClone.hasDefaultValue = () => true;
                 return schemaPropertyClone as unknown as SchemaExtended;
             },
             validate: validator
