@@ -1,1 +1,1 @@
-export { Schema, DEFAULT_VALUE_KEY, SchemaExtended, SchemaValue, SchemaProperties, ExtractTypeFromProperties } from "./schema_validator.js";
+export { Schema, DEFAULT_VALUE_KEY, SchemaExtended, SchemaValue, SchemaProperties, ExtractTypeFromProperties, ObjectSchemaExtended, ExtractTypeFromObjectSchemaExtended } from "./schema_validator.js";

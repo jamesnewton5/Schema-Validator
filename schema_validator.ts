@@ -47,6 +47,14 @@ export type SchemaProperties = {
     [Key: string]: SchemaExtended
 };
 
+export type ObjectSchemaExtended = {
+    source: {
+        properties: SchemaProperties
+    }
+} & SchemaExtended;
+
+export type ExtractTypeFromObjectSchemaExtended<T extends ObjectSchemaExtended> = ExtractTypeFromProperties<T["source"]["properties"]>;
+
 export type ExtractTypeFromProperties<T extends SchemaProperties> = {
     [Key in keyof T]: SchemaSourceValue<T[Key]>
 };
