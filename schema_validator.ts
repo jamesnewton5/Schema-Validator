@@ -25,8 +25,13 @@ type SchemaSourceValue<Source extends SchemaSource> =
     Source extends "any" ? any :
     Source extends "expression" ? Function :
     Source extends ObjectSchema ? {
-        [key in keyof Source["properties"]]: Source["properties"][key] extends SchemaExtended
-        ? Source["properties"][key][typeof DEFAULT_VALUE_KEY]
+        [Key in keyof Source["properties"]as
+        Source["properties"][Key] extends SchemaExtended
+        ? Source["properties"][Key][typeof DEFAULT_VALUE_KEY] extends undefined
+        ? never
+        : Key
+        : never]: Source["properties"][Key] extends SchemaExtended
+        ? Source["properties"][Key][typeof DEFAULT_VALUE_KEY]
         : never
     } :
     Source extends ArraySchema ? Array<
@@ -192,6 +197,7 @@ export class Schema<Type = any> {
     public static stringEnum<T extends Record<string, string>>(source: T): SchemaExtended<T[keyof T]> { return Schema.expression((value) => typeof value === "string" && Object.values(source).includes(value as any)) }
     public static numericEnum<T extends Record<string, number>>(source: T): SchemaExtended<T[keyof T]> { return Schema.expression((value) => typeof value === "number" && Object.values(source).includes(value as any)) }
     public static enum<T extends Record<string, string | number>>(source: T): SchemaExtended<T[keyof T]> { return Schema.expression((value) => typeof value === "number" && Object.values(source).includes(value as any)) }
+    public static keysOfObject<T extends Record<string | symbol, any>>(source: T): SchemaExtended<(keyof T)[]> { return Schema.expression((value) => (typeof value === "string" || typeof value === "symbol") && Object.keys(source).includes(value as any)) }
 
     public static objectPrototype(object: PrototypeSchema["objectPrototype"]) {
         return Schema.create({ objectPrototype: object });
