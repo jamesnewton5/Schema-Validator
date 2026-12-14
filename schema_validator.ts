@@ -10,7 +10,7 @@ export interface SchemaExtended<Type = any> {
     [DEFAULT_VALUE_KEY]: Type;
     optional: () => SchemaExtended<Type | undefined>;
     default: (defaultValue: Type) => SchemaExtended<Type>;
-    validate: ValidateFunction;
+    validate: (unknownVariable: unknown) => unknownVariable is Type;
     hasDefaultValue: () => boolean;
 };
 
@@ -52,13 +52,7 @@ export type SchemaProperties = {
     [Key: string]: SchemaExtended
 };
 
-export type ObjectSchemaExtended = {
-    source: {
-        properties: SchemaProperties
-    }
-} & SchemaExtended;
-
-export type ExtractTypeFromObjectSchemaExtended<T extends ObjectSchemaExtended> = ExtractTypeFromProperties<T["source"]["properties"]>;
+export type ExtractTypeFromSchema<T extends SchemaExtended> = SchemaSourceValue<T>;
 
 export type ExtractTypeFromProperties<T extends SchemaProperties> = {
     [Key in keyof T]: SchemaSourceValue<T[Key]>
@@ -114,7 +108,7 @@ export class Schema<Type = any> {
 
     optional?: () => SchemaExtended<Type | undefined>;
     default?: (defaultValue: Type) => SchemaExtended<Type>;
-    validate?: ValidateFunction;
+    validate?: (unknownVariable: unknown) => unknownVariable is Type;
     hasDefaultValue?: () => boolean;
 
     public static KEYWORD = {
